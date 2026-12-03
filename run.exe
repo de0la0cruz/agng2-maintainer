@@ -1,0 +1,113 @@
+#!/usr/bin/env bash
+# run.exe — Ollama play-command runner for THIS app folder (EMA-3, written 2026-12-03, write-forward).
+# Reads this folder's PLAYBOOK.md / INSTRUCTIONS.md / REFERENCE.md / TASKS.json / README.md,
+# lists its play commands, and runs one through local Ollama (classify/plan-only; it never edits files
+# except appending to ./execution-log.md). Never reads .env / .credentials / tokens.
+#   ./run.exe --list [--json]    ./run.exe --help    ./run.exe <play-command> [args...]    ./run.exe --dry-run <play-command>
+# Env: OLLAMA_HOST (default http://127.0.0.1:11434)  OLLAMA_MODEL (override)  OLLAMA_TIMEOUT (secs, default 900)
+APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; export APP_DIR
+command -v python3 >/dev/null 2>&1 || { echo "run.exe: python3 is required" >&2; exit 127; }
+exec python3 - "$@" <<'PYEOF'
+import os, sys, re, json, time, datetime, urllib.request
+APP = os.environ["APP_DIR"]; NAME = os.path.basename(APP)
+DOCS = ["PLAYBOOK.md", "INSTRUCTIONS.md", "REFERENCE.md", "TASKS.json", "README.md"]
+HOST = os.environ.get("OLLAMA_HOST") or "http://127.0.0.1:11434"
+if "://" not in HOST: HOST = "http://" + HOST
+HOST = HOST.rstrip("/")
+PREF = ["qwen3-coder:30b", "qwen2.5:7b-instruct", "qwen2.5-coder:7b", "qwen2.5:1.5b-instruct"]
+def slug(s): return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")[:60]
+def read(f):
+    try:
+        with open(os.path.join(APP, f), encoding="utf-8", errors="replace") as fh: return fh.read()
+    except Exception: return ""
+BUILTIN = {
+ "play": "Run this app's full 'How to play' sequence from its docs (read, execute, verify by read-back, log, file forward).",
+ "status": "Summarize this app's current state, open tasks, and gates from its docs.",
+ "next": "Pick and plan the single next task/play for this app and state the exact steps and gates.",
+ "verify": "Produce the read-back verification checklist for this app's success evidence.",
+ "discern": "Discernment hook: judge whether the given prompt/response should update this app, its docs and its work tree (classify-only).",
+}
+def commands():
+    c = {k: (v, "built-in") for k, v in BUILTIN.items()}
+    t = read("TASKS.json")
+    if t.strip():
+        try:
+            d = json.loads(t)
+            items = d if isinstance(d, list) else (d.get("tasks") or d.get("items") or []) if isinstance(d, dict) else []
+            if isinstance(items, dict): items = [dict(v, id=k) if isinstance(v, dict) else {"id": k, "title": str(v)} for k, v in items.items()]
+            for i, it in enumerate(items):
+                if not isinstance(it, dict): continue
+                ident = str(it.get("command") or it.get("id") or it.get("taskId") or i + 1)
+                title = str(it.get("title") or it.get("name") or it.get("task") or it.get("description") or ident)
+                c.setdefault(slug(ident) if it.get("command") else "task-" + slug(ident), (title[:110], "TASKS.json"))
+        except Exception: pass
+    for f in DOCS:
+        if not f.endswith(".md"): continue
+        for line in read(f).splitlines():
+            for m in re.finditer(r"`([A-Za-z][A-Za-z0-9_-]*(?: [A-Za-z0-9_-]+)?): ?([^`/]{1,70})`", line):
+                if m.group(1).lower() in ("http", "https", "path", "file", "kind", "app", "note"): continue
+                c.setdefault(slug(m.group(1) + " " + m.group(2)), (m.group(1) + ": " + m.group(2).strip(), f))
+            m = re.match(r"^\s*(?:\d+\.\s+)?\**`?([a-z][a-z0-9]*\.[a-z0-9_.-]*[a-z0-9])`?\**\s+[—–-]\s*(.*)", line)
+            if m and m.group(1).rsplit(".", 1)[-1] not in ("md", "json", "html", "txt", "sh", "js", "py", "exe", "command", "jsonl", "zip"):
+                c.setdefault(slug(m.group(1)), (m.group(2)[:110] or m.group(1), f))
+            m = re.match(r"^#{1,4}\s*(?:Play|PLAY|Command|COMMAND)\s*\d*\s*[:—–-]\s*(.+)$", line)
+            if m: c.setdefault(slug(m.group(1)), (m.group(1)[:110], f))
+    return dict(list(c.items())[:250])
+def usage():
+    print("run.exe — Ollama play runner for app: %s\n  %s\n\nUsage:\n  ./run.exe --list [--json]            list this app's play commands\n  ./run.exe --help                     this help\n  ./run.exe <play-command> [args...]   run via Ollama (%s/api/generate), logs to ./execution-log.md\n  ./run.exe --dry-run <play-command>   show model + prompt size, no call, no log\nEnv: OLLAMA_HOST, OLLAMA_MODEL, OLLAMA_TIMEOUT" % (NAME, APP, HOST))
+def get_model():
+    if os.environ.get("OLLAMA_MODEL"): return os.environ["OLLAMA_MODEL"]
+    try:
+        names = [m["name"] for m in json.load(urllib.request.urlopen(HOST + "/api/tags", timeout=5)).get("models", [])]
+    except Exception: return "qwen2.5:latest"
+    for p in PREF:
+        if p in names: return p
+    for pat in ("qwen3", "qwen2.5", "qwen"):
+        for n in names:
+            if n.lower().startswith(pat): return n
+    return "qwen3:latest" if "qwen3:latest" in names else "qwen2.5:latest"
+def main():
+    a = sys.argv[1:]
+    cmds = commands()
+    if not a or a[0] in ("--help", "-h", "help"): usage(); return 0
+    if a[0] == "--list" or a[0] == "list":
+        if "--json" in a: print(json.dumps([{"command": k, "description": v[0], "source": v[1]} for k, v in cmds.items()], indent=1)); return 0
+        print("App: %s (%s)\nPlay commands (%d):" % (NAME, APP, len(cmds)))
+        for k, (d, s) in cmds.items(): print("  %-34s %s  [%s]" % (k, d[:80], s))
+        print("Run: ./run.exe <command> [args...]   (quote documented forms, e.g. \"PLAY: STATUS\")"); return 0
+    dry = False
+    if a[0] == "--dry-run": dry = True; a = a[1:]
+    if not a: usage(); return 2
+    name = None; rest = []
+    for k in range(len(a), 0, -1):
+        if slug(" ".join(a[:k])) in cmds: name = slug(" ".join(a[:k])); rest = a[k:]; break
+    if name is None:
+        print("run.exe: unknown play command '%s'. Try ./run.exe --list" % " ".join(a), file=sys.stderr); return 2
+    desc, src = cmds[name]
+    docs, budget = "", 16000
+    for f in DOCS:
+        t = read(f)
+        if t: chunk = t[:6000]; docs += "\n\n=== %s ===\n%s" % (f, chunk); budget -= len(chunk)
+        if budget <= 0: break
+    argtxt = " ".join(rest)
+    prompt = ("You are the play-command runner for the app '%s' (folder %s). Execute play command '%s' (%s; defined in %s) with arguments: %s\n"
+      "Rules: you are classify/plan-only — output the exact steps, gates, stop-conditions and read-back evidence the app's docs require; "
+      "do not claim any action was performed; never invent credentials, links, dates or PASS; write-forward only, zero deletions; "
+      "honor every gate stated in the docs below. Be concise and numbered.\n\nAPP DOCS:%s\n\nNow run: %s %s") % (NAME, APP, name, desc, src, argtxt or "(none)", docs, name, argtxt)
+    model = get_model()
+    if dry: print("DRY-RUN app=%s command=%s model=%s host=%s prompt_chars=%d" % (NAME, name, model, HOST, len(prompt))); return 0
+    t0 = time.time(); status = "OK"
+    try:
+        req = urllib.request.Request(HOST + "/api/generate", json.dumps({"model": model, "prompt": prompt, "stream": False, "options": {"num_ctx": 16384}}).encode(), {"Content-Type": "application/json"})
+        out = json.load(urllib.request.urlopen(req, timeout=int(os.environ.get("OLLAMA_TIMEOUT", "900"))))
+        resp = (out.get("response") or "").strip(); model = out.get("model", model)
+    except Exception as e:
+        status = "FAILED"; resp = "Ollama call failed at %s with model %s: %s" % (HOST, model, e)
+    stamp = datetime.datetime.now().astimezone().isoformat(timespec="seconds")
+    try:
+        with open(os.path.join(APP, "execution-log.md"), "a", encoding="utf-8") as fh:
+            fh.write("\n\n### %s — run.exe %s %s\n- app: %s | model: %s | host: %s | status: %s | secs: %.1f\n\n%s\n" % (stamp, name, argtxt, NAME, model, HOST, status, time.time() - t0, "\n".join("> " + l for l in resp.splitlines())))
+    except Exception as e: print("run.exe: could not append execution-log.md: %s" % e, file=sys.stderr)
+    print(resp); return 0 if status == "OK" else 3
+sys.exit(main())
+PYEOF

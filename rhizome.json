@@ -1,0 +1,12 @@
+{
+  "schema": "rhizome.pointer/v1",
+  "maintains": "AGNG2",
+  "external_repo": "de0la0cruz/agng-corpus-architect",
+  "relation": "reference-only",
+  "rules": [
+    "zero merged history",
+    "no vendored files",
+    "no shared working directory or .git",
+    "no secrets"
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "schema": "biolama.tasks/v1",
+  "app": "agng2-maintainer",
+  "title": "AGNG2 Maintainer",
+  "tagline": "A clean maintainer framework plus a rhizomic pointer to the AGNG2 codebase: reference only, zero shared history.",
+  "ollama": "http://127.0.0.1:11434",
+  "license": "MIT",
+  "steps": [
+    {
+      "id": "step-01",
+      "title": "Read the pointer",
+      "detail": "Load rhizome.json to find the external repository by reference."
+    },
+    {
+      "id": "step-02",
+      "title": "Check health",
+      "detail": "Run the maintained repo's own read/verify steps in its own checkout."
+    },
+    {
+      "id": "step-03",
+      "title": "Chain-verify",
+      "detail": "Compare recorded commit hashes; never merge histories."
+    },
+    {
+      "id": "step-04",
+      "title": "Propose",
+      "detail": "Write proposed fixes as issues or PRs in the maintained repo."
+    },
+    {
+      "id": "step-05",
+      "title": "Log",
+      "detail": "Append the check result to this repo's maintenance log."
+    }
+  ],
+  "open_tasks": [
+    {
+      "id": "oss-01",
+      "title": "Gather first peer-review feedback via Issues",
+      "status": "open"
+    },
+    {
+      "id": "oss-02",
+      "title": "Add a runnable reference implementation",
+      "status": "open"
+    }
+  ]
+}

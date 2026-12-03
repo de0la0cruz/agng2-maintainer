@@ -1,0 +1,13 @@
+# Media, private config and secrets never enter git
+*.jpg
+*.jpeg
+*.png
+*.heic
+*.mov
+*.mp4
+*.m4a
+.env
+.env.*
+config.local.json
+private/
+.DS_Store

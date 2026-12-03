@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AGNG2 Maintainer — Play</title>
+<style>
+body{font-family:system-ui,-apple-system,sans-serif;max-width:720px;margin:2rem auto;padding:0 1rem;background:#0f1115;color:#e8e8e8}
+h1{font-size:1.5rem} .tag{color:#9aa} .card{background:#1a1d24;border-radius:12px;padding:1.25rem;margin:1rem 0}
+.done{opacity:.55} button{background:#3b82f6;color:#fff;border:0;border-radius:8px;padding:.5rem 1rem;margin:.25rem;cursor:pointer}
+button.alt{background:#374151} .bar{height:8px;background:#374151;border-radius:4px} .fill{height:8px;background:#22c55e;border-radius:4px}
+</style></head><body>
+<h1>AGNG2 Maintainer</h1><p class="tag">A clean maintainer framework plus a rhizomic pointer to the AGNG2 codebase: reference only, zero shared history.</p>
+<div class="bar"><div class="fill" id="fill" style="width:0"></div></div>
+<div id="deck"></div>
+<p><button class="alt" onclick="resetAll()">Reset progress</button></p>
+<p class="tag">Offline BioLama player · progress is stored only in this browser · local model: http://127.0.0.1:11434</p>
+<script>
+const APP={"schema": "biolama.tasks/v1", "app": "agng2-maintainer", "title": "AGNG2 Maintainer", "tagline": "A clean maintainer framework plus a rhizomic pointer to the AGNG2 codebase: reference only, zero shared history.", "ollama": "http://127.0.0.1:11434", "license": "MIT", "steps": [{"id": "step-01", "title": "Read the pointer", "detail": "Load rhizome.json to find the external repository by reference."}, {"id": "step-02", "title": "Check health", "detail": "Run the maintained repo's own read/verify steps in its own checkout."}, {"id": "step-03", "title": "Chain-verify", "detail": "Compare recorded commit hashes; never merge histories."}, {"id": "step-04", "title": "Propose", "detail": "Write proposed fixes as issues or PRs in the maintained repo."}, {"id": "step-05", "title": "Log", "detail": "Append the check result to this repo's maintenance log."}], "open_tasks": [{"id": "oss-01", "title": "Gather first peer-review feedback via Issues", "status": "open"}, {"id": "oss-02", "title": "Add a runnable reference implementation", "status": "open"}]};
+const KEY="biolama:"+APP.app;
+let st=JSON.parse(localStorage.getItem(KEY)||"{}");
+function save(){localStorage.setItem(KEY,JSON.stringify(st));render();}
+function render(){
+ const d=document.getElementById("deck");d.innerHTML="";let n=0;
+ APP.steps.forEach((s,i)=>{const c=document.createElement("div");c.className="card"+(st[s.id]?" done":"");
+  if(st[s.id])n++;
+  c.innerHTML="<b>"+(i+1)+". "+s.title+"</b><p>"+s.detail+"</p>";
+  const b=document.createElement("button");b.textContent=st[s.id]?"Undo mark":"Mark done";
+  b.onclick=()=>{st[s.id]=!st[s.id];save();};c.appendChild(b);d.appendChild(c);});
+ document.getElementById("fill").style.width=(100*n/APP.steps.length)+"%";
+}
+function resetAll(){st={};save();}
+render();
+</script></body></html>

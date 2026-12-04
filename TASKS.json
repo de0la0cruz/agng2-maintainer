@@ -42,6 +42,25 @@
       "id": "oss-02",
       "title": "Add a runnable reference implementation",
       "status": "open"
+    },
+    {
+      "id": "voice-01",
+      "title": "Use ElevenLabs AI (Creator via Chrome, female/male, French/English as specified) for all future videos and podcasts",
+      "status": "active"
     }
-  ]
+  ],
+  "voice_policy": {
+    "provider": "ElevenLabs AI",
+    "tier": "Creator",
+    "interface": "Chrome",
+    "voices": [
+      "female",
+      "male"
+    ],
+    "languages": [
+      "French",
+      "English"
+    ],
+    "rule": "Use for all future videos and podcasts as specified"
+  }
 }

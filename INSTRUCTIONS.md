@@ -17,3 +17,6 @@ Open `PLAY.html` in a browser. It works offline and walks you through each step 
 - Write-forward: every run appends; nothing is overwritten or deleted.
 - Any external act (posting, sending, publishing) needs explicit owner approval.
 - Run a secret scan before every commit.
+
+## Voice Standard (Dec 3, 2026)
+- For all future videos and podcasts across linked apps, generate voiceovers using **ElevenLabs AI** (Creator subscription) via **Chrome** with female or male voices in French or English as specified.

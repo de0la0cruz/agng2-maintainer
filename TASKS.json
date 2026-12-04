@@ -47,6 +47,12 @@
       "id": "voice-01",
       "title": "Use ElevenLabs AI (Creator via Chrome, female/male, French/English as specified) for all future videos and podcasts",
       "status": "active"
+    },
+    {
+      "id": "edge-01",
+      "title": "Edge Control Room: AGNG2 stays name + pointer-only in the registry; green host card = heartbeat seen, not GREEN/LIVE",
+      "status": "active",
+      "source_ref": "room-20261203-2127"
     }
   ],
   "voice_policy": {
@@ -62,5 +68,13 @@
       "English"
     ],
     "rule": "Use for all future videos and podcasts as specified"
+  },
+  "control_room_policy": {
+    "source_ref": "room-20261203-2127",
+    "led_by": "GbotAR0",
+    "registry_rule": "name + pointer-only flag only; no paths, content or secrets",
+    "truth_rule": "green host card = heartbeat seen; LIVE only after end-to-end verification",
+    "green": false,
+    "live": false
   }
 }

@@ -24,3 +24,5 @@ Edgar asked on 2026-12-04 at 7:21 PM ET (t7u) for every tree to be linked to the
 - Push webhooks (push event only, JSON) are on agng2-worker, agng2-cloud-bridge, agng2-web, agng2-cloud-web and agng2-maintainer. GbotAR0's repo is not included.
 - `device-sync.sh --loop` already polls `RELAY_URL/sync/latest`; set `RELAY_URL=https://agng2-sync-relay.edgaraiapps.workers.dev` in `~/.agng2-device-sync/config.env` and restart the loop to use it. Studio is wired; other hosts are pending.
 - Nothing here is green or live.
+
+- 2026-12-04 8:24 PM ET: `de0la0cruz/GbotAR0` was added to `ALLOWED_REPOS` (agng-corpus-architect left on the list) and the Worker was redeployed; a push-only webhook was added on GbotAR0 at GbotAR0's request. Nothing here is green or live.

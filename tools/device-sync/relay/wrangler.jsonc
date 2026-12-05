@@ -9,6 +9,6 @@
   "durable_objects": { "bindings": [{ "name": "SYNC_RELAY", "class_name": "SyncRelay" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["SyncRelay"] }],
   "vars": {
-    "ALLOWED_REPOS": "de0la0cruz/agng2-worker,de0la0cruz/agng2-cloud-bridge,de0la0cruz/agng2-web,de0la0cruz/agng2-cloud-web,de0la0cruz/agng2-maintainer,de0la0cruz/agng-corpus-architect"
+    "ALLOWED_REPOS": "de0la0cruz/agng2-worker,de0la0cruz/agng2-cloud-bridge,de0la0cruz/agng2-web,de0la0cruz/agng2-cloud-web,de0la0cruz/agng2-maintainer,de0la0cruz/agng-corpus-architect,de0la0cruz/GbotAR0"
   }
 }

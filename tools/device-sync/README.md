@@ -17,3 +17,10 @@ Edgar asked on 2026-12-04 at 7:21 PM ET (t7u) for every tree to be linked to the
 - `AG_NG_GITHUB_TOKEN` and the other token variables are unset; auth comes from the existing `gh` credential helper only.
 - Mesh-managed checkouts (`~/Desktop/bot-repos/*`) stay on main under git-mesh-sync. The device branches live in the pilot clones, so the two never fight.
 - Nothing here is green or live.
+
+## Relay deployment (added 2026-12-04, 8:14 PM ET, Edgar approved at 8:07 PM ET)
+- The `relay/` Worker is deployed as `agng2-sync-relay` at `https://agng2-sync-relay.edgaraiapps.workers.dev` (`/sync/github`, `/sync/latest`, `/sync/health`). The `edgaraiapps.com` zone is not on this Cloudflare account, so there is no custom route; Netlify is untouched.
+- The HMAC secret lives only as the Worker secret `GITHUB_WEBHOOK_SECRET` and in the Studio Keychain (service `agng2-sync-relay`). It is never written to a repo.
+- Push webhooks (push event only, JSON) are on agng2-worker, agng2-cloud-bridge, agng2-web, agng2-cloud-web and agng2-maintainer. GbotAR0's repo is not included.
+- `device-sync.sh --loop` already polls `RELAY_URL/sync/latest`; set `RELAY_URL=https://agng2-sync-relay.edgaraiapps.workers.dev` in `~/.agng2-device-sync/config.env` and restart the loop to use it. Studio is wired; other hosts are pending.
+- Nothing here is green or live.

@@ -1,0 +1,14 @@
+// DRAFT, not deployed. Deploy only after Edgar's OK:  npx wrangler deploy  (then: npx wrangler secret put GITHUB_WEBHOOK_SECRET)
+// Option B: mount SyncRelay inside the existing edgar-ai-apps worker instead (add the binding, a v3 migration
+// with new_sqlite_classes ["SyncRelay"], and route /sync/* from src/index.ts to this module's handler).
+{
+  "name": "agng2-sync-relay",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "durable_objects": { "bindings": [{ "name": "SYNC_RELAY", "class_name": "SyncRelay" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["SyncRelay"] }],
+  "vars": {
+    "ALLOWED_REPOS": "de0la0cruz/agng2-worker,de0la0cruz/agng2-cloud-bridge,de0la0cruz/agng2-web,de0la0cruz/agng2-cloud-web,de0la0cruz/agng2-maintainer,de0la0cruz/agng-corpus-architect"
+  }
+}
